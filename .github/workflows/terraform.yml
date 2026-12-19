@@ -1,0 +1,27 @@
+name: infrastructure
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The reusable workflow can only use permissions the caller grants.
+permissions:
+  id-token: write       # OIDC login to Azure
+  contents: read
+  pull-requests: write  # plan comment on PRs
+
+# One Terraform run at a time; never cancel a running apply.
+concurrency:
+  group: infrastructure-prod
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    uses: ngube-lab/reusable-workflows/.github/workflows/terraform.yml@v1
+    with:
+      var-file: env/prod.tfvars
+      environment: production
+    secrets: inherit   # AZURE_* and, if the modules repo is private, MODULES_TOKEN
